@@ -48,17 +48,6 @@ app.post('/api/matches/:id/ask',(req,res)=>{const q=(req.body.question||'').toLo
   if(q.includes('score'))return res.json({answer:'Score is '+score+'/'+wickets});
   res.json({answer:"I cannot answer that from match data."});});
 app.post('/api/matches/:id/simulate',auth,(req,res)=>{if(req.user.role!='admin')return res.status(403).json({error:'admin only'});res.json(makeBall());});
-<<<<<<< HEAD
-app.get('/',(req,res)=>res.send(`<meta name="viewport" content="width=device-width"><body style="font-family:Arial;background:#0b1020;color:white;text-align:center;padding:20px">
-<h1>🏏 Krikbuzz Live</h1><p>India vs Australia</p><h2 id="s">Loading...</h2><p id="c"></p><div id="feed"></div>
-<script>let last=0;function connect(){let ws=new WebSocket('wss://'+location.host+'/ws?matchId=demo&since='+last);
-ws.onmessage=e=>{let b=JSON.parse(e.data);if(b.type=='ball'){last=b.seq;document.getElementById('s').innerText=b.score+'/'+b.wickets+' ('+b.overs+' overs)';
-document.getElementById('c').innerText=b.commentary;document.getElementById('feed').innerHTML='<p>Over '+b.over+'.'+b.ball+' - '+b.batter+': '+b.runs+' run</p>'+document.getElementById('feed').innerHTML;}};
-ws.onclose=()=>setTimeout(connect,1000);}connect();</script></body>`));
-wss.on('connection',(ws,req)=>{const since=+new URL(req.url,'http://x').searchParams.get('since')||0;
-  balls.filter(b=>b.seq>since).forEach(b=>ws.send(JSON.stringify(b)));});
-server.listen(process.env.PORT||3000,()=>console.log('Krikbuzz running on 3000'));
-=======
 app.get('/',(req,res)=>res.send(`<meta name="viewport" content="width=device-width"><body style="font-family:Arial;background:#0b1020;color:white;padding:20px"><h1>Krikbuzz Live</h1><div id="list">Loading...</div><script>fetch('/api/matches').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=(d.data||[]).map(m=>'<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:10px"><b>'+m.name+'</b><p>'+(m.status||'')+'</p>'+(m.score||[]).map(s=>'<p>'+s.inning+': '+s.r+'/'+s.w+' ('+s.o+' ov)</p>').join('')+'</div>').join('')||'No matches'}).catch(e=>list.innerText=e.message)</script></body>`));
 wss.on('connection',(ws,req)=>{const since=+new URL(req.url,'http://x').searchParams.get('since')||0;
   balls.filter(b=>b.seq>since).forEach(b=>ws.send(JSON.stringify(b)));});
@@ -67,4 +56,3 @@ server.listen(process.env.PORT||3000,()=>console.log('Krikbuzz running on 3000')
 
 
 module.exports=app;
->>>>>>> f9e7d9a (Add README architecture and Vercel config)
