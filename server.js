@@ -3,7 +3,7 @@ const http=require('http');
 const {WebSocketServer}=require('ws');
 const app=express(); app.use(express.json());
 const server=http.createServer(app);
-const API_KEY='9f1d87d8-7dd7-4508-b5d9-792370964e1f'
+const API_KEY=process.env.API_KEY
 app.get('/api/matches',async(req,res)=>{try{const r=await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${API_KEY}&offset=0`);res.json(await r.json());}catch(e){res.status(500).json({error:e.message});}});
 const wss=new WebSocketServer({server,path:'/ws'});
 let users=[],tokens={},balls=[],seq=0,score=0,wickets=0,legal=0,preds=[],chats=[];
@@ -56,3 +56,4 @@ server.listen(process.env.PORT||3000,()=>console.log('Krikbuzz running on 3000')
 
 
 module.exports=app;
+
