@@ -57,3 +57,5 @@ server.listen(process.env.PORT||3000,()=>console.log('Krikbuzz running on 3000')
 
 module.exports=app;
 
+
+module.exports=app;
