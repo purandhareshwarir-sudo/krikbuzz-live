@@ -48,7 +48,7 @@ app.post('/api/matches/:id/ask',(req,res)=>{const q=(req.body.question||'').toLo
 app.post('/api/matches/:id/simulate',auth,(req,res)=>{if(req.user.role!='admin')return res.status(403).json({error:'admin only'});res.json(makeBall());});
 app.get('/',(req,res)=>res.send(`<meta name="viewport" content="width=device-width"><body style="font-family:Arial;background:#0b1020;color:white;text-align:center;padding:20px">
 <h1>🏏 Krikbuzz Live</h1><p>India vs Australia</p><h2 id="s">Loading...</h2><p id="c"></p><div id="feed"></div>
-<script>let last=0;function connect(){let ws=new WebSocket('ws://'+location.host+'/ws?matchId=demo&since='+last);
+<script>let last=0;function connect(){let ws=new WebSocket('wss://'+location.host+'/ws?matchId=demo&since='+last);
 ws.onmessage=e=>{let b=JSON.parse(e.data);if(b.type=='ball'){last=b.seq;document.getElementById('s').innerText=b.score+'/'+b.wickets+' ('+b.overs+' overs)';
 document.getElementById('c').innerText=b.commentary;document.getElementById('feed').innerHTML='<p>Over '+b.over+'.'+b.ball+' - '+b.batter+': '+b.runs+' run</p>'+document.getElementById('feed').innerHTML;}};
 ws.onclose=()=>setTimeout(connect,1000);}connect();</script></body>`));
