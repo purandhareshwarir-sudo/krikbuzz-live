@@ -43,7 +43,7 @@ app.post('/api/matches/:id/chat',auth,(req,res)=>{const text=req.body.text||'';
   const c={userId:req.user.id,name:req.user.name,text,time:now};chats.push(c);
   wss.clients.forEach(x=>{if(x.readyState==1)x.send(JSON.stringify({type:'chat',...c}))});res.json(c);});
 app.post('/api/matches/:id/ask',(req,res)=>{const q=(req.body.question||'').toLowerCase();
-  if(q.includes('top scorer')){let m={};balls.forEach(b=>m[b.batter]=(m[b.batter]||0)+b.runs);
+  if(q.includes('top')||q.includes('highest')||q.includes('most runs')){let m={};balls.forEach(b=>m[b.batter]=(m[b.batter]||0)+b.runs);
     const top=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return res.json({answer:top?top[0]+' is top scorer with '+top[1]+' runs.':'No data yet.'});}
   if(q.includes('score'))return res.json({answer:'Score is '+score+'/'+wickets});
   res.json({answer:"I cannot answer that from match data."});});
@@ -59,4 +59,5 @@ module.exports=app;
 
 
 module.exports=app;
+
 
