@@ -1,0 +1,47 @@
+<h2>Login / Signup</h2>
+<input id="name" placeholder="Name" style="padding:10px;border-radius:8px;border:0;margin:4px">
+<input id="email" placeholder="Email" style="padding:10px;border-radius:8px;border:0;margin:4px">
+<input id="pass" type="password" placeholder="Password" style="padding:10px;border-radius:8px;border:0;margin:4px">
+<button onclick="auth('signup')" style="padding:10px;border-radius:8px;border:0;background:#00c853;color:#fff">Signup</button>
+<button onclick="auth('login')" style="padding:10px;border-radius:8px;border:0;background:#2979ff;color:#fff">Login</button>
+<p id="user"></p>
+
+<h2>Predict Next Over Runs</h2>
+<button onclick="predict('0-5')" style="padding:12px;margin:4px;border-radius:8px;border:0">0-5</button>
+<button onclick="predict('6-10')" style="padding:12px;margin:4px;border-radius:8px;border:0">6-10</button>
+<button onclick="predict('11+')" style="padding:12px;margin:4px;border-radius:8px;border:0">11+</button>
+<p id="pred"></p>
+<h3>Leaderboard</h3><div id="board">No predictions yet</div>
+
+<h2>Fan Chat</h2>
+<input id="chatText" placeholder="Type message" style="width:70%;padding:12px;border-radius:8px;border:0">
+<button onclick="sendChat()" style="padding:12px;border-radius:8px;border:0;background:#ff9100;color:#fff">Send</button>
+<div id="chats"></div>
+
+<script>
+let token=localStorage.getItem('token')||'';
+async function auth(type){
+ const body={name:nameEl.value,email:emailEl.value,password:passEl.value};
+ const d=await (await fetch('/api/auth/'+type,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
+ if(d.token){token=d.token;localStorage.setItem('token',token);userEl.innerText='Welcome '+d.user.name}else userEl.innerText=d.error;
+}
+const nameEl=document.getElementById('name'),emailEl=document.getElementById('email'),passEl=document.getElementById('pass'),userEl=document.getElementById('user');
+async function predict(bucket){
+ const balls=(await (await fetch('/api/matches/demo/balls?since=0')).json()).balls;
+ const over=balls.length?balls[balls.length-1].over:0;
+ const d=await (await fetch('/api/matches/demo/predictions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({innings:1,over,bucket})})).json();
+ document.getElementById('pred').innerText=d.error||('Predicted '+bucket+' for over '+(over+1));
+ loadBoard();
+}
+async function loadBoard(){
+ const d=await (await fetch('/api/matches/demo/leaderboard')).json();
+ document.getElementById('board').innerHTML=d.map(x=>x.name+': '+x.points+' pts').join('<br>')||'No predictions yet';
+}
+async function sendChat(){
+ const text=document.getElementById('chatText').value;
+ const d=await (await fetch('/api/matches/demo/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text})})).json();
+ document.getElementById('chats').innerHTML+=d.error?('<p>'+d.error+'</p>'):('<p><b>'+d.name+':</b> '+d.text+'</p>');
+}
+loadBoard(); setInterval(loadBoard,5000);
+</script>
+</body>
