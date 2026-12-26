@@ -5,7 +5,7 @@ const app=express(); app.use(express.json());
 const server=http.createServer(app);
 const API_KEY=process.env.API_KEY
 let mCache=null,mTime=0;
-app.get('/api/matches',async(req,res)=>{if(mCache&&Date.now()-mTime<300000)return res.json(mCache);try{const r=await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${process.env.CRICKET_API_KEY}&offset=0`);const d=await r.json();delete d.apikey;if(d.status=='success'){mCache=d;mTime=Date.now();}res.json(d);}catch(e){res.status(500).json({error:e.message});}});}});
+app.get('/api/matches',async(req,res)=>{if(mCache&&Date.now()-mTime<300000)return res.json(mCache);try{const r=await fetch(`https://api.cricapi.com/v1/currentMatches?apikey=${process.env.CRICKET_API_KEY}&offset=0`);const d=await r.json();delete d.apikey;if(d.status=='success'){mCache=d;mTime=Date.now();}res.json(d);}catch(e){res.status(500).json({error:e.message});}});
 const wss=new WebSocketServer({server,path:'/ws'});
 let users=[],tokens={},balls=[],seq=0,score=0,wickets=0,legal=0,preds=[],chats=[];
 const batters=['Rohit','Virat','Gill','Hardik','Rahul'];
@@ -61,5 +61,6 @@ module.exports=app;
 
 
 module.exports=app;
+
 
 
