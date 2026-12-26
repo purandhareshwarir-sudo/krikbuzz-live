@@ -48,7 +48,7 @@ app.post('/api/matches/:id/ask',(req,res)=>{const q=(req.body.question||'').toLo
   if(q.includes('score'))return res.json({answer:'Score is '+score+'/'+wickets});
   res.json({answer:"I cannot answer that from match data."});});
 app.post('/api/matches/:id/simulate',auth,(req,res)=>{if(req.user.role!='admin')return res.status(403).json({error:'admin only'});res.json(makeBall());});
-app.get('/',(req,res)=>res.send(`<meta name="viewport" content="width=device-width"><body style="font-family:Arial;background:#0b1020;color:white;padding:20px"><h1>Krikbuzz Live</h1><div id="list">Loading...</div><script>fetch('/api/matches').then(r=>r.json()).then(d=>{document.getElementById('list').innerHTML=(d.data||[]).map(m=>'<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:10px"><b>'+m.name+'</b><p>'+(m.status||'')+'</p>'+(m.score||[]).map(s=>'<p>'+s.inning+': '+s.r+'/'+s.w+' ('+s.o+' ov)</p>').join('')+'</div>').join('')||'No matches'}).catch(e=>list.innerText=e.message)</script></body>`));
+app.get('/',(req,res)=>res.sendFile(__dirname+'/index.html'));
 wss.on('connection',(ws,req)=>{const since=+new URL(req.url,'http://x').searchParams.get('since')||0;
   balls.filter(b=>b.seq>since).forEach(b=>ws.send(JSON.stringify(b)));});
 server.listen(process.env.PORT||3000,()=>console.log('Krikbuzz running on 3000'));

@@ -1,0 +1,53 @@
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krikbuzz Live</title>
+<body style="font-family:Arial;background:#0b1020;color:#fff;margin:0;padding:16px;max-width:800px;margin:auto">
+<h1>?? Krikbuzz Live</h1>
+<p id="updated" style="color:#9fb3ff"></p>
+
+<h2>Real Matches</h2>
+<div id="list">Loading...</div>
+
+<h2>Demo Live Match</h2>
+<div style="background:#16204a;padding:16px;border-radius:14px">
+<div id="demo" style="font-size:28px;font-weight:bold">Loading...</div>
+<div id="commentary" style="color:#ffd166;margin-top:8px"></div>
+<div id="balls" style="margin-top:10px"></div>
+</div>
+
+<h2>Ask the Match</h2>
+<input id="q" placeholder="who is the top scorer?" style="width:70%;padding:12px;border-radius:8px;border:0">
+<button onclick="ask()" style="padding:12px;border-radius:8px;border:0;background:#00c853;color:white">Ask</button>
+<p id="answer"></p>
+
+<script>
+async function loadMatches(){
+  try{
+    const d=await (await fetch('/api/matches')).json();
+    document.getElementById('list').innerHTML=(d.data||[]).map(m=>
+      `<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:12px">
+       <b>${m.name}</b><p style="color:#9fb3ff">${m.status||''}</p>
+       ${(m.score||[]).map(s=>`<p>${s.inning}: <b>${s.r}/${s.w}</b> (${s.o} ov)</p>`).join('')}
+       </div>`).join('')||'No matches right now';
+    document.getElementById('updated').innerText='Updated: '+new Date().toLocaleTimeString()+' • Auto refresh 30 sec';
+  }catch(e){document.getElementById('list').innerText='Error: '+e.message}
+}
+async function loadDemo(){
+  try{
+    const d=await (await fetch('/api/matches/demo/balls?since=0')).json();
+    const b=d.balls[d.balls.length-1];
+    if(!b)return;
+    document.getElementById('demo').innerText=`India vs Australia  ${b.score}/${b.wickets} (${b.overs} ov)`;
+    document.getElementById('commentary').innerText=b.commentary;
+    document.getElementById('balls').innerText=d.balls.slice(-12).map(x=>x.wicket?'W':x.runs).join('  ');
+  }catch(e){}
+}
+async function ask(){
+  const question=document.getElementById('q').value;
+  const d=await (await fetch('/api/matches/demo/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})).json();
+  document.getElementById('answer').innerText=d.answer;
+}
+loadMatches(); loadDemo();
+setInterval(loadMatches,30000);
+setInterval(loadDemo,3000);
+</script>
+</body>
