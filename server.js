@@ -29,7 +29,7 @@ function demoMatches() {
     status: 'success',
     data: [
       {
-        id: 'demo1',
+        id: 'demo',
         name: 'IND vs AUS',
         status: 'Live - Demo Match',
         teams: ['IND', 'AUS'],
@@ -407,3 +407,4 @@ app.get('/', (req, res) => {
 server.listen(process.env.PORT || 3000, () => {
   console.log('Krikbuzz running on port ' + (process.env.PORT || 3000));
 });
+
