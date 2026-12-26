@@ -4,14 +4,25 @@
 <h1>?? Krikbuzz Live</h1>
 <p id="updated" style="color:#9fb3ff"></p>
 
+<div id="home">
 <h2>Real Matches</h2>
 <div id="list">Loading...</div>
-
 <h2>Demo Live Match</h2>
-<div style="background:#16204a;padding:16px;border-radius:14px">
-<div id="demo" style="font-size:28px;font-weight:bold">Loading...</div>
+<div onclick="openMatch()" style="background:#16204a;padding:16px;border-radius:14px;cursor:pointer">
+<div id="demo" style="font-size:26px;font-weight:bold">Loading...</div>
 <div id="commentary" style="color:#ffd166;margin-top:8px"></div>
 <div id="balls" style="margin-top:10px"></div>
+<p style="color:#00e676">Tap to open match ›</p>
+</div>
+</div>
+
+<div id="match" style="display:none">
+<button onclick="goHome()" style="padding:10px;border-radius:8px;border:0">‹ Back</button>
+<h2>India vs Australia</h2>
+<div style="background:#16204a;padding:16px;border-radius:14px">
+<div id="demo2" style="font-size:28px;font-weight:bold">Loading...</div>
+<div id="commentary2" style="color:#ffd166;margin-top:8px"></div>
+<div id="balls2" style="margin-top:10px"></div>
 </div>
 
 <h2>Ask the Match</h2>
@@ -19,37 +30,6 @@
 <button onclick="ask()" style="padding:12px;border-radius:8px;border:0;background:#00c853;color:white">Ask</button>
 <p id="answer"></p>
 
-<script>
-async function loadMatches(){
-  try{
-    const d=await (await fetch('/api/matches')).json();
-    document.getElementById('list').innerHTML=(d.data||[]).slice(0,6).map(m=>
-      `<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:12px">
-       <b>${m.name}</b><p style="color:#9fb3ff">${m.status||''}</p>
-       ${(m.score||[]).map(s=>`<p>${s.inning}: <b>${s.r}/${s.w}</b> (${s.o} ov)</p>`).join('')}
-       </div>`).join('')||'No matches right now';
-    document.getElementById('updated').innerText='Updated: '+new Date().toLocaleTimeString()+' • Auto refresh 30 sec';
-  }catch(e){document.getElementById('list').innerText='Error: '+e.message}
-}
-async function loadDemo(){
-  try{
-    const d=await (await fetch('/api/matches/demo/balls?since=0')).json();
-    const b=d.balls[d.balls.length-1];
-    if(!b)return;
-    document.getElementById('demo').innerText=`India vs Australia  ${b.score}/${b.wickets} (${b.overs} ov)`;
-    document.getElementById('commentary').innerText=b.commentary;
-    document.getElementById('balls').innerText=d.balls.slice(-12).map(x=>x.wicket?'W':x.runs).join('  ');
-  }catch(e){}
-}
-async function ask(){
-  const question=document.getElementById('q').value;
-  const d=await (await fetch('/api/matches/demo/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})).json();
-  document.getElementById('answer').innerText=d.answer;
-}
-loadMatches(); loadDemo();
-setInterval(loadMatches,30000);
-setInterval(loadDemo,3000);
-</script>
 <h2>Login / Signup</h2>
 <input id="name" placeholder="Name" style="padding:10px;border-radius:8px;border:0;margin:4px">
 <input id="email" placeholder="Email" style="padding:10px;border-radius:8px;border:0;margin:4px">
@@ -69,15 +49,43 @@ setInterval(loadDemo,3000);
 <input id="chatText" placeholder="Type message" style="width:70%;padding:12px;border-radius:8px;border:0">
 <button onclick="sendChat()" style="padding:12px;border-radius:8px;border:0;background:#ff9100;color:#fff">Send</button>
 <div id="chats"></div>
+</div>
 
 <script>
+function openMatch(){home.style.display='none';match.style.display='block';window.scrollTo(0,0)}
+function goHome(){match.style.display='none';home.style.display='block'}
+const home=document.getElementById('home'),match=document.getElementById('match');
+async function loadMatches(){
+  try{
+    const d=await (await fetch('/api/matches')).json();
+    document.getElementById('list').innerHTML=(d.data||[]).slice(0,6).map(m=>
+      `<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:12px"><b>${m.name}</b><p style="color:#9fb3ff">${m.status||''}</p>${(m.score||[]).map(s=>`<p>${s.inning}: <b>${s.r}/${s.w}</b> (${s.o} ov)</p>`).join('')}</div>`).join('')||'No matches right now';
+    document.getElementById('updated').innerText='Updated: '+new Date().toLocaleTimeString()+' • Auto refresh 30 sec';
+  }catch(e){document.getElementById('list').innerText='Error: '+e.message}
+}
+async function loadDemo(){
+  try{
+    const d=await (await fetch('/api/matches/demo/balls?since=0')).json();
+    const b=d.balls[d.balls.length-1]; if(!b)return;
+    const score=`India vs Australia  ${b.score}/${b.wickets} (${b.overs} ov)`;
+    const balls=d.balls.slice(-12).map(x=>x.wicket?'W':x.runs).join('  ');
+    demo.innerText=score; demo2.innerText=score;
+    commentary.innerText=b.commentary; commentary2.innerText=b.commentary;
+    document.getElementById('balls').innerText=balls; balls2.innerText=balls;
+  }catch(e){}
+}
+async function ask(){
+  const question=document.getElementById('q').value;
+  const d=await (await fetch('/api/matches/demo/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})).json();
+  document.getElementById('answer').innerText=d.answer;
+}
 let token=localStorage.getItem('token')||'';
+const nameEl=document.getElementById('name'),emailEl=document.getElementById('email'),passEl=document.getElementById('pass'),userEl=document.getElementById('user');
 async function auth(type){
  const body={name:nameEl.value,email:emailEl.value,password:passEl.value};
  const d=await (await fetch('/api/auth/'+type,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
  if(d.token){token=d.token;localStorage.setItem('token',token);userEl.innerText='Welcome '+d.user.name}else userEl.innerText=d.error;
 }
-const nameEl=document.getElementById('name'),emailEl=document.getElementById('email'),passEl=document.getElementById('pass'),userEl=document.getElementById('user');
 async function predict(bucket){
  const balls=(await (await fetch('/api/matches/demo/balls?since=0')).json()).balls;
  const over=balls.length?balls[balls.length-1].over:0;
@@ -94,9 +102,7 @@ async function sendChat(){
  const d=await (await fetch('/api/matches/demo/chat',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({text})})).json();
  document.getElementById('chats').innerHTML+=d.error?('<p>'+d.error+'</p>'):('<p><b>'+d.name+':</b> '+d.text+'</p>');
 }
-loadBoard(); setInterval(loadBoard,5000);
+loadMatches(); loadDemo(); loadBoard();
+setInterval(loadMatches,30000); setInterval(loadDemo,3000); setInterval(loadBoard,5000);
 </script>
 </body>
-
-
-
