@@ -1,4 +1,4 @@
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Krikbuzz Live</title>
 <body style="font-family:Arial;background:#0b1020;color:#fff;margin:0;padding:16px;max-width:800px;margin:auto">
 <h1>?? Krikbuzz Live</h1>
@@ -23,7 +23,7 @@
 async function loadMatches(){
   try{
     const d=await (await fetch('/api/matches')).json();
-    document.getElementById('list').innerHTML=(d.data||[]).map(m=>
+    document.getElementById('list').innerHTML=(d.data||[]).slice(0,6).map(m=>
       `<div style="background:#1a2340;padding:15px;margin:10px 0;border-radius:12px">
        <b>${m.name}</b><p style="color:#9fb3ff">${m.status||''}</p>
        ${(m.score||[]).map(s=>`<p>${s.inning}: <b>${s.r}/${s.w}</b> (${s.o} ov)</p>`).join('')}
@@ -51,3 +51,4 @@ setInterval(loadMatches,30000);
 setInterval(loadDemo,3000);
 </script>
 </body>
+
