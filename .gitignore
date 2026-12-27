@@ -1,2 +1,9 @@
 node_modules
 .env
+krikbuzz.db
+
+krikbuzz.db-shm
+krikbuzz.db-wal
+
+krikbuzz.db-shm
+krikbuzz.db-wal

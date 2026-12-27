@@ -1,47 +1,25 @@
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Krikbuzz Live</title>
-<body style="font-family:Arial;background:#0b1020;color:#fff;margin:0;padding:16px;max-width:800px;margin:auto">
-<h1>?? Krikbuzz Live</h1>
-<p id="updated" style="color:#9fb3ff"></p>
-
-<div id="home">
-<h2>Real Matches</h2>
-<div id="list">Loading...</div>
-<h2>Demo Live Match</h2>
-<div onclick="openMatch()" style="background:#16204a;padding:16px;border-radius:14px;cursor:pointer">
-<div id="demo" style="font-size:26px;font-weight:bold">Loading...</div>
-<div id="commentary" style="color:#ffd166;margin-top:8px"></div>
-<div id="balls" style="margin-top:10px"></div>
-<p style="color:#00e676">Tap to open match �</p>
+<div style="background:#1a2340;padding:15px;border-radius:12px;margin:15px 0">
+  <h2>Ball-by-Ball Live Scoring</h2>
+<div id="liveScore">Loading score...</div>
+<div id="commentary"></div>
+<div id="balls"></div>
+<div style="margin:10px 0">
+  <button onclick="addBall(0)">0</button>
+  <button onclick="addBall(1)">1</button>
+  <button onclick="addBall(2)">2</button>
+  <button onclick="addBall(3)">3</button>
+  <button onclick="addBall(4)">4</button>
+  <button onclick="addBall(6)">6</button>
+  <button onclick="addBall('W')">Wicket</button>
 </div>
-</div>
-
-<div id="match" style="display:none">
-<button onclick="goHome()" style="padding:10px;border-radius:8px;border:0">� Back</button>
-<h2>India vs Australia</h2>
-<div style="background:#16204a;padding:16px;border-radius:14px">
-<div id="demo2" style="font-size:28px;font-weight:bold">Loading...</div>
-<div id="commentary2" style="color:#ffd166;margin-top:8px"></div>
-<div id="balls2" style="margin-top:10px"></div>
-</div>
-
-<h2>Scorecard</h2><div id="card">Loading...</div><h2>Ask the Match</h2>
-<input id="q" placeholder="who is the top scorer?" style="width:70%;padding:12px;border-radius:8px;border:0">
-<button onclick="ask()" style="padding:12px;border-radius:8px;border:0;background:#00c853;color:white">Ask</button>
-<p id="answer"></p>
-
-<h2>Login / Signup</h2>
-<input id="name" placeholder="Name" style="padding:10px;border-radius:8px;border:0;margin:4px">
-<input id="email" placeholder="Email" style="padding:10px;border-radius:8px;border:0;margin:4px">
-<input id="pass" type="password" placeholder="Password" style="padding:10px;border-radius:8px;border:0;margin:4px">
-<button onclick="auth('signup')" style="padding:10px;border-radius:8px;border:0;background:#00c853;color:#fff">Signup</button>
-<button onclick="auth('login')" style="padding:10px;border-radius:8px;border:0;background:#2979ff;color:#fff">Login</button>
-<p id="user"></p>
-
-<h2>Predict Next Over Runs</h2>
-<button onclick="predict('0-5')" style="padding:12px;margin:4px;border-radius:8px;border:0">0-5</button>
-<button onclick="predict('6-10')" style="padding:12px;margin:4px;border-radius:8px;border:0">6-10</button>
-<button onclick="predict('11+')" style="padding:12px;margin:4px;border-radius:8px;border:0">11+</button>
+  <h2>Ask the Match - AI Assistant</h2>
+  <input id="q" type="text" placeholder="Ask anything about the match..." style="width:70%;padding:12px">
+  <button onclick="ask()">Ask AI</button>
+  <p id="answer">Ask me about the match!</p>
+  <h2>Predict Next Over Runs</h2>
+<button onclick="predict('0-5')">0-5</button>
+<button onclick="predict('6-10')">6-10</button>
+<button onclick="predict('11+')">11+</button>
 <p id="pred"></p>
 <h3>Leaderboard</h3><div id="board">No predictions yet</div>
 
@@ -63,21 +41,64 @@ async function loadMatches(){
     document.getElementById('updated').innerText='Updated: '+new Date().toLocaleTimeString()+' � Auto refresh 30 sec';
   }catch(e){document.getElementById('list').innerText='Error: '+e.message}
 }
-async function loadDemo(){
-  try{
-    const d=await (await fetch('/api/matches/demo/balls?since=0')).json();
-    const b=d.balls[d.balls.length-1]; if(!b)return;
-    const score=`India vs Australia  ${b.score}/${b.wickets} (${b.overs} ov)`;
-    const balls=d.balls.slice(-12).map(x=>x.wicket?'W':x.runs).join('  ');
-    demo.innerText=score; demo2.innerText=score;
-    commentary.innerText=b.commentary; commentary2.innerText=b.commentary;
-    document.getElementById('balls').innerText=balls; balls2.innerText=balls;
-  }catch(e){}
+async function loadDemo() {
+  try {
+    const res = await fetch('/api/matches/demo/balls?since=0');
+    const d = await res.json();
+
+    if (!res.ok) throw new Error(d.error || 'Failed to load balls');
+
+    const allBalls = d.balls || [];
+    const b = allBalls[allBalls.length - 1];
+
+    if (!b) {
+      document.getElementById('liveScore').innerText = 'Waiting for first ball...';
+      return;
+    }
+
+    document.getElementById('liveScore').innerText =
+      `India vs Australia ${b.score}/${b.wickets} (${b.overs} ov)`;
+
+    document.getElementById('commentary').innerText = b.commentary;
+
+    document.getElementById('balls').innerText =
+      allBalls.slice(-12).map(x => x.wicket ? 'W' : x.runs).join('  ');
+
+  } catch (e) {
+    document.getElementById('liveScore').innerText = 'Error: ' + e.message;
+  }
 }
-async function ask(){
-  const question=document.getElementById('q').value;
-  const d=await (await fetch('/api/matches/demo/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})})).json();
-  document.getElementById('answer').innerText=d.answer;
+async function addBall(runs) {
+  if (!token) {
+    alert('Please login first');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/matches/demo/balls', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({
+        runs: runs === 'W' ? 0 : runs,
+        wicket: runs === 'W'
+      })
+    });
+
+    const d = await res.json();
+
+    if (!res.ok) {
+      alert(d.error || 'Ball save failed');
+      return;
+    }
+
+    loadDemo();
+    loadCard();
+  } catch (error) {
+    alert(error.message);
+  }
 }
 let token=localStorage.getItem('token')||'';
 const nameEl=document.getElementById('name'),emailEl=document.getElementById('email'),passEl=document.getElementById('pass'),userEl=document.getElementById('user');
@@ -93,6 +114,32 @@ async function predict(bucket){
  document.getElementById('pred').innerText=d.error||('Predicted '+bucket+' for over '+(over+1));
  loadBoard();
 }
+async function ask() {
+  const question = document.getElementById('q').value.trim();
+  const answerEl = document.getElementById('answer');
+
+  if (!question) {
+    answerEl.innerText = 'Please enter a question.';
+    return;
+  }
+
+  answerEl.innerText = 'Krikbuzz AI is thinking...';
+
+  try {
+    const res = await fetch('/api/matches/demo/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    });
+
+    const d = await res.json();
+    answerEl.innerText = res.ok
+      ? (d.answer || 'No answer received.')
+      : (d.error || 'AI request failed.');
+  } catch (error) {
+    answerEl.innerText = 'Connection error: ' + error.message;
+  }
+}
 async function loadBoard(){
  const d=await (await fetch('/api/matches/demo/leaderboard')).json();
  document.getElementById('board').innerHTML=d.map(x=>x.name+': '+x.points+' pts').join('<br>')||'No predictions yet';
@@ -104,5 +151,54 @@ async function sendChat(){
 }
 async function loadCard(){try{const d=await (await fetch('/api/matches/demo/scorecard')).json();document.getElementById('card').innerHTML=d.map(x=>x.name+': <b>'+x.runs+'</b> ('+x.balls+' balls)').join('<br>')||'No data'}catch(e){}} loadMatches(); loadDemo(); loadBoard(); loadCard(); setInterval(loadCard,3000);
 setInterval(loadMatches,30000); setInterval(loadDemo,3000); setInterval(loadBoard,5000);
+async function signup() {
+  const name = document.getElementById('authName').value;
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+
+  const res = await fetch('/api/auth/signup', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password })
+  });
+
+  const d = await res.json();
+
+  if (d.token) {
+    token = d.token;
+    document.getElementById('authMsg').innerText = 'Signup successful!';
+  } else {
+    document.getElementById('authMsg').innerText = d.error;
+  }
+}
+
+async function login() {
+  const email = document.getElementById('authEmail').value;
+  const password = document.getElementById('authPassword').value;
+
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+
+  const d = await res.json();
+
+  if (d.token) {
+    token = d.token;
+    document.getElementById('authMsg').innerText = 'Login successful!';
+  } else {
+    document.getElementById('authMsg').innerText = d.error;
+  }
+}
 </script>
+<div style="background:#1a2340;padding:15px;border-radius:12px;margin:15px 0">
+  <h2>Signup / Login</h2>
+  <input id="authName" placeholder="Name">
+  <input id="authEmail" type="email" placeholder="Email">
+  <input id="authPassword" type="password" placeholder="Password">
+  <button onclick="signup()">Signup</button>
+  <button onclick="login()">Login</button>
+  <p id="authMsg"></p>
+</div>
 </body>
