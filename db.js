@@ -1,6 +1,6 @@
 const Database = require("better-sqlite3");
 const path = require("path");
-const dbPath = process.env.VERCEL ? "/tmp/krikbuzz-v2.db" : path.join(__dirname, "krikbuzz.db");
+const dbPath = process.env.VERCEL ? "/tmp/krikbuzz-v3.db" : path.join(__dirname, "krikbuzz-v3.db");
 const db = new Database(dbPath);
 db.pragma("journal_mode = WAL");
 db.exec(`
@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
 id INTEGER PRIMARY KEY AUTOINCREMENT,
 username TEXT UNIQUE NOT NULL,
 name TEXT,
+role TEXT DEFAULT 'fan',
 password TEXT,
 created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
